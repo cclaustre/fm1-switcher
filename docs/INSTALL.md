@@ -72,7 +72,7 @@ That is the only time its USB-C is used. Later chip updates go through the FM-1 
 | **R88** = D−, the end on the USB-C side | **D−** pad, underside |
 | **R32** = VBUS, the end that beeps with the connector's VBUS | **10 kΩ** → **D3** (GPIO4) → **15 kΩ** → GND |
 | GND: the point next to J5's lower row (photo 3; check that it beeps with GND), or the USB-C shell | **GND** pin |
-| **J5** slide switch, **centre pin**, lower row on the battery side (the battery after the power switch: 0 V when the FM-1 is off) | **BAT+** pad, underside |
+| **J5** slide switch, **centre pin** of either row (its two rows of three pins are the same; photo 3 uses the lower row). The battery after the power switch: 0 V when the FM-1 is off | **BAT+** pad, underside |
 
 And on the XIAO itself:
 
