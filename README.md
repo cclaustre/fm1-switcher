@@ -58,4 +58,5 @@ Developed with the help of Claude (Anthropic), an AI coding assistant.
 
 ## Licence
 
-MPL-2.0 (`LICENSE`), except the parts listed in `tests/usbkey-s3/THIRD_PARTY_NOTICES.md`: code from FM-1-transporter (MIT), and ESP-IDF and the libraries it links into the chip's images (Apache-2.0, MIT, BSD). fm1-base and felucca-bsp keep their own licences.
+- **Code**: MPL-2.0 (`LICENSE`), except the parts listed in `tests/usbkey-s3/THIRD_PARTY_NOTICES.md`: code from FM-1-transporter (MIT), and ESP-IDF and the libraries it links into the chip's images (Apache-2.0, MIT, BSD). The image data built into the firmwares is part of their code.
+- **Documentation and images**: the Markdown files (this README, `docs/`, `launcher/PROTOCOL.md`, `tests/usbkey-s3/README.md`) and the pictures (`brand/`, `hardware/`, the screenshots) are © 2026 Cyrille Claustre, licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Credit "Cyrille Claustre, Switcher (https://github.com/cclaustre/fm1-switcher)". Not covered: `THIRD_PARTY_NOTICES.md` and `tests/usbkey-s3/licenses/`, which hold other people's licence texts. fm1-base and felucca-bsp keep their own licences.
