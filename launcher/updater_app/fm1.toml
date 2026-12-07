@@ -12,6 +12,6 @@ companion = false
 tagline = "updates the Switcher chip inside the FM-1"
 licence = "MPL-2.0"
 credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Hugelton Instruments), MPL-2.0."
-author = ""
+author = "Cyrille Claustre"
 description = "Chip updater: the internal chip reads its new firmware from it, then restarts on it."
 tags = ["utility"]

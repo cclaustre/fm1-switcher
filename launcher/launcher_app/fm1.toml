@@ -10,6 +10,6 @@ companion = false
 tagline = "the FM-1 firmware library"
 licence = "MPL-2.0"
 credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Hugelton Instruments), MPL-2.0."
-author = ""
+author = "Cyrille Claustre"
 description = "Switcher: picks, stores and clears the firmwares kept in the internal chip."
 tags = ["utility"]

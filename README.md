@@ -54,6 +54,8 @@ A Seeed XIAO ESP32S3 Plus, soldered inside the FM-1, is the FM-1's USB host. It 
 - **aroum**: [fm1-custom-fw](https://github.com/aroum/fm1-custom-fw), REVERSE_ENGINEERING.md.
 - **Espressif**: ESP-IDF and its USB host. **JieLi**: the AC79 SDK (Apache-2.0). **M-VAVE**: [fm1_open](https://github.com/m-vave/fm1_open).
 
+Developed with the help of Claude (Anthropic), an AI coding assistant.
+
 ## Licence
 
-MPL-2.0 (`LICENSE`), except the parts listed in `tests/usbkey-s3/THIRD_PARTY_NOTICES.md` (MIT). fm1-base and felucca-bsp keep their own licences.
+MPL-2.0 (`LICENSE`), except the parts listed in `tests/usbkey-s3/THIRD_PARTY_NOTICES.md`: code from FM-1-transporter (MIT), and ESP-IDF and the libraries it links into the chip's images (Apache-2.0, MIT, BSD). fm1-base and felucca-bsp keep their own licences.
