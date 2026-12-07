@@ -71,8 +71,8 @@ That is the only time its USB-C is used. Later chip updates go through the FM-1 
 | **R89** = D+, the end on the USB-C side (about 0.5 Ω to the connector's D+) | **D+** pad, underside |
 | **R88** = D−, the end on the USB-C side | **D−** pad, underside |
 | **R32** = VBUS, the end that beeps with the connector's VBUS | **10 kΩ** → **D3** (GPIO4) → **15 kΩ** → GND |
-| GND: the USB-C shell or a large GND pad | **GND** pin |
-| **J5** slide switch, **centre pin** (the battery after the power switch: 0 V when the FM-1 is off) | **BAT+** pad, underside |
+| GND: the point next to J5's lower row (photo 3; check that it beeps with GND), or the USB-C shell | **GND** pin |
+| **J5** slide switch, **centre pin**, lower row on the battery side (the battery after the power switch: 0 V when the FM-1 is off) | **BAT+** pad, underside |
 
 And on the XIAO itself:
 
@@ -87,6 +87,26 @@ Rules that protect the FM-1 and its battery:
 - The XIAO is powered from J5's centre pin, so it runs only while the FM-1 is switched on.
 
 Place the XIAO flat where it fits without pressing on anything, insulated with Kapton on both faces. Fix each wire near its joint with glue or Kapton.
+
+**Photos of the prototype**
+
+D+ and D− are on the component side, next to the USB-C. Their wires go through the board's slots to the battery side, where the XIAO sits.
+
+![Component side: the D+ and D− points](../hardware/photos/photo1_dplus_dminus.jpg)
+
+![Component side, wired](../hardware/photos/photo2_dplus_dminus_wired.jpg)
+
+VBUS, BAT+ and GND are on the battery side.
+
+![Battery side: VBUS, BAT+ and GND](../hardware/photos/photo3_vbus_bat_gnd.jpg)
+
+![Battery side, wired](../hardware/photos/photo4_vbus_bat_gnd_wired.jpg)
+
+The XIAO lies underside up on Kapton, between the USB-C and the battery connector.
+
+![Overview](../hardware/photos/photo5_overview.jpg)
+
+![The XIAO, underside](../hardware/photos/photo6_xiao.jpg)
 
 **Checks before closing** (multimeter, battery still unplugged):
 

@@ -20,7 +20,7 @@ A Seeed XIAO ESP32S3 Plus, soldered inside the FM-1, is the FM-1's USB host. It 
 | `launcher/launcher_app/` | The launcher: the library on the FM-1's screen (an fm1-base app) |
 | `launcher/updater_app/` | The chip updater: an FM-1 firmware that carries a new chip firmware |
 | `launcher/PROTOCOL.md` | The SysEx protocol between the launcher and the chip |
-| `hardware/` | The wiring diagram |
+| `hardware/` | The wiring diagram and the annotated photos of the prototype |
 | `brand/` | Logo and images |
 
 ## Safety
