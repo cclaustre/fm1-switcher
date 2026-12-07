@@ -1,0 +1,17 @@
+# The chip updater: hands a new firmware to the internal chip (fm1-base tools/build.py).
+# Built by ..\make_updater.ps1, which first writes chip_image.inc from the chip's build.
+name = "CHIP_UPDATE"
+id_prefix = "FM-1_43"          # package identity: dev FM-1_4300
+usb_manufacturer = "fm1-switcher"
+usb_product = "FM-1 Chip Update"   # the chip knows the updater by this name (library_impl.c UPDATER_PRODUCT_OLD).
+                                   # Kept: chips built before 2026-12-06 know only this one, and must take the
+                                   # update that teaches them "FM-1 Switcher Update" (UPDATER_PRODUCT).
+o2 = []
+ble = false
+companion = false
+tagline = "updates the Switcher chip inside the FM-1"
+licence = "MPL-2.0"
+credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Hugelton Instruments), MPL-2.0."
+author = ""
+description = "Chip updater: the internal chip reads its new firmware from it, then restarts on it."
+tags = ["utility"]

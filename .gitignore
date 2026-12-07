@@ -1,0 +1,35 @@
+# Never published.
+# FM-1 flash dumps: the stock firmware and the unit's own settings.
+/dumps/
+*.bin
+# Ours, embedded by the chip build: the copy screen and the flash helper.
+!/tests/usbkey-s3/splash/splash.bin
+!/tests/usbkey-s3/flashhelper/flashhelper.bin
+# JieLi's loader: not ours to redistribute.
+wl82loader.bin
+# The JieLi AC79 SDK and the toolchain: the build guide fetches them.
+/launcher/ac79-sdk/
+/launcher/pi32v2-llvm/
+/launcher/downloads/
+.venv/
+
+# Internal notes (and the private notes repository's checkout).
+/notes/
+/docs/communication-plan.md
+/docs/outreach-drafts.md
+
+# Builds and generated files.
+build/
+*.o
+*.elf
+*.fwsc
+*.log
+__pycache__/
+# ESP-IDF's component manager fetches these (dependencies.lock pins them).
+/tests/usbkey-s3/managed_components/
+/tests/usbkey-s3/sdkconfig.old
+# Written by make_updater.py from the chip build.
+/launcher/updater_app/chip_image.inc
+/launcher/launcher_app/web/
+/launcher/updater_app/web/
+/launcher/rating_preview.png

@@ -1,0 +1,15 @@
+# Switcher: the firmware library menu (fm1-base tools/build.py). Package: build\switcher.fwsc
+name = "SWITCHER"
+id_prefix = "FM-1_42"          # package identity: dev FM-1_4200
+usb_manufacturer = "fm1-switcher"
+usb_product = "FM-1 Switcher"     # the chip knows the library by this name (library_impl.c LAUNCHER_PRODUCT)
+o2 = []
+font_full = ["M"]              # firmware names in M, lower case included
+ble = false
+companion = false
+tagline = "the FM-1 firmware library"
+licence = "MPL-2.0"
+credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Hugelton Instruments), MPL-2.0."
+author = ""
+description = "Switcher: picks, stores and clears the firmwares kept in the internal chip."
+tags = ["utility"]

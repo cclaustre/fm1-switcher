@@ -1,0 +1,30 @@
+diff --git a/tools/build.py b/tools/build.py
+index 2d755a7..6e62ff7 100755
+--- a/tools/build.py
++++ b/tools/build.py
+@@ -525,7 +525,8 @@ def open_tc():
+     """the open toolchain's bin/ (FM1B_TOOLCHAIN=open or fm1.toml toolchain = "open"): pi32v2-llvm's clang, ld.lld and
+     binary tools (github.com/jvitkauskas/pi32v2-llvm), run natively; FM1B_OPEN_TC, else ~/.pi32v2-llvm/current/bin"""
+     d = Path(os.environ.get("FM1B_OPEN_TC") or Path.home() / ".pi32v2-llvm" / "current" / "bin").expanduser()
+-    if not (d / "clang").exists() or not (d / "ld.lld").exists():
++    exe = ".exe" if os.name == "nt" else ""     # (Windows: the release's tools are clang.exe, ld.lld.exe ...)
++    if not (d / f"clang{exe}").exists() or not (d / f"ld.lld{exe}").exists():
+         raise SystemExit(f"build: the open toolchain is not at {d} (FM1B_OPEN_TC: its bin/, with clang and ld.lld; "
+                          "github.com/jvitkauskas/pi32v2-llvm releases)")
+     return d.resolve()
+diff --git a/tools/gen_font.py b/tools/gen_font.py
+index deba7d8..6a82af7 100755
+--- a/tools/gen_font.py
++++ b/tools/gen_font.py
+@@ -172,8 +172,9 @@ def render(ttf, px, scale, pixel, first, last):
+                                     for n, a in zip(names, font.get_variation_axes())])
+     feats = None if pixel else ["tnum"]
+     if feats and not features.check("raqm"):           # (Pillow's raqm needs FriBiDi, loaded at run time)
+-        raise SystemExit("gen_font: Pillow has no raqm for the tabular figures: install FriBiDi "
+-                         "(macOS: brew install fribidi; Debian / Ubuntu: libfribidi0)")
++        # Local Windows build: no FriBiDi DLL. Render without 'tnum' (digits keep their own widths) instead of stopping.
++        sys.stderr.write("gen_font: no raqm (FriBiDi): figures rendered without tabular widths\n")
++        feats = None
+     asc, desc = font.getmetrics()
+     top = max(0, font.getbbox("A8|(", features=feats)[1] - 1)
+     h = asc + desc - top

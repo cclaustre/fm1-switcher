@@ -1,0 +1,38 @@
+CONFIG_IDF_TARGET="esp32s3"
+
+# Console on UART0 only: the native USB pins (GPIO19/20) are wired to the
+# FM-1, and USB-Serial-JTAG shares their PHY.
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+# 921600 baud: the 1 MiB dump goes to the PC as hex text in ~25 s. The baud
+# rate can only be changed with the "custom" UART console (UART0, GPIO43/44).
+CONFIG_ESP_CONSOLE_UART_CUSTOM=y
+CONFIG_ESP_CONSOLE_UART_CUSTOM_NUM_0=y
+CONFIG_ESP_CONSOLE_UART_TX_GPIO=43
+CONFIG_ESP_CONSOLE_UART_RX_GPIO=44
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=921600
+
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# A chip update starts in a trial state: if it restarts before it confirms itself
+# (it reached the FM-1 over USB), the bootloader goes back to the previous one.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# 16 MB flash, custom table with a "fwimg" partition for the FM-1 image.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# Firmwares with USB audio + MIDI (stock, fm1-base) have configuration
+# descriptors over the default 256 bytes.
+CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=2048
+
+# 8 MB octal PSRAM (N16R8): holds two 1 MiB reads of the FM-1 flash.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+# No PSRAM test at start (~430 ms): the final MCU starts with the FM-1, and the
+# fallback's ROM key must start soon after power-on.
+CONFIG_SPIRAM_MEMTEST=n

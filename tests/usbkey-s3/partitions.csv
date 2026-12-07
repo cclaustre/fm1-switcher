@@ -1,0 +1,14 @@
+# Name,   Type, SubType, Offset,   Size
+nvs,      data, nvs,     0x9000,   0x6000
+phy_init, data, phy,     0xf000,   0x1000
+# Two app slots: a chip update (FM-1 updater firmware) goes to the one not running.
+# ota_0 starts where the old factory slot did; the rest of the table is unchanged.
+ota_0,    app,  ota_0,   0x10000,  0xF0000
+otadata,  data, ota,     0x100000, 0x2000
+ota_1,    app,  ota_1,   0x110000, 0xF0000
+# 1 MiB FM-1 image for the restore mode (esptool write_flash 0x200000 image.bin)
+fwimg,    data, 0x40,    0x200000, 0x100000
+# library mode: the firmware that ran before the launcher, the launcher's own image, 11 slots of 1 MiB
+current,  data, 0x41,    0x300000, 0x100000
+launcher, data, 0x42,    0x400000, 0x100000
+slots,    data, 0x43,    0x500000, 0xB00000
