@@ -25,6 +25,8 @@ build/
 *.fwsc
 *.log
 __pycache__/
+# The local code graph (graphify).
+graphify-out/
 # ESP-IDF's component manager fetches these (dependencies.lock pins them).
 /tests/usbkey-s3/managed_components/
 /tests/usbkey-s3/sdkconfig.old
