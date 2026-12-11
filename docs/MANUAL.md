@@ -93,6 +93,7 @@ The library opens on the current firmware's slot, or on the first empty slot whe
 | **ARP** | What the library shows: all slots, best rated first, 1 star or more, 2 or more, 3 only |
 | **GLO** | Sort the slots by rating |
 | **FX** | The chip's log |
+| **LFO** | The store: firmwares from the online catalogue, over WiFi |
 
 **SAVE** over a used slot, **REC** and **GLO** ask for confirmation: press the same button again within 3 seconds.
 
@@ -173,6 +174,53 @@ To put the slots themselves in that order, press **GLO** twice: best rated first
 ### Delete a slot
 
 Press **REC**, then **REC** again within 3 seconds.
+
+### Install firmwares over WiFi (the store)
+
+Press **LFO** in the library. The chip switches to its store program: the screen says `Opening the store...` until it answers.
+
+**The first time, join your WiFi.** The store lists the networks around (signal bars; `*` means a password). Select yours and press **PLAY**. Type the password on the keys:
+
+| Control | While typing |
+|---|---|
+| Keys F3 to F#5 | Type the letter the screen shows on that key |
+| Key G5 (the last one) | Next set of letters: abc, ABC, 123 and signs |
+| Encoders | Change the letter at the cursor |
+| **OCT−** / **OCT+** | Move the cursor |
+| **REC** | Delete the letter before the cursor |
+| **SEL** | Hide / show the text |
+| **SAVE** or **PLAY** | Join |
+| **HOME** or **EDIT** | Cancel |
+
+Joined, the chip keeps the network and its password: up to 8 networks (home, office...), the one joined longest ago goes first when a ninth comes. **The passwords are kept in plain text in the chip's flash.** When the store opens, the chip joins by itself the strongest saved network in range. None in range: the WiFi page opens (`No saved network here`).
+
+On the WiFi page, saved networks show **SAVED** and the one joined **ON**. **PLAY** joins the network selected (no password to type if it is saved), **SAVE** types a new password for it, **ARP** scans again, **FX** twice forgets the network selected. A hidden network (no name) cannot be joined.
+
+**The catalogue** then loads. In the list:
+
+| Control | In the store's list |
+|---|---|
+| Encoders | Previous / next firmware |
+| **OCT−** / **OCT+** | A page up / down |
+| **SEL** | The firmware's card: what it is, its version, its files |
+| **PLAY** | Install it into the first free slot (press twice) |
+| **ENV** | Mark it; **PLAY** then installs all the marked ones (press twice) |
+| **REC** | Unmark all |
+| **ARP** | The order: most stars, newest, A–Z |
+| **GLO** | The category; after the last one, **Library**: the firmwares your slots hold, UPDATE ones first |
+| **EDIT** | Filter by name or maker (typed as above; empty: no filter) |
+| **FX** | The WiFi page |
+| **HOME** | Back to the library (press twice) |
+
+On the card: **ARP** chooses the file when there are several, the encoders go to the previous / next firmware, **OCT−** / **OCT+** scroll the text, **SEL** or **HOME** go back to the list.
+
+Tags: **HAVE**, a slot already holds that firmware; **UPDATE**, a slot holds another build of it than the catalogue's latest release; **WAITING**, in the install queue; **PC**, it needs a computer.
+
+Installing an **UPDATE** firmware (`Update? name PLAY`) replaces it in its own slot: the slot keeps its name and rating, and the firmware's saved data stays, as an update from a computer would leave it. A power cut during it leaves the old build or the new one. The store recognizes builds from its catalogue, and other builds by their name only (a computer's install adds ` FM-1` to it: `FRASIL FM-1`, which is FRASIL). It cannot tell an older build from a newer one: UPDATE means "not the catalogue's". Firmwares whose package stops short of `0x90000` never show UPDATE: the store cannot tell their builds apart.
+
+Each install shows its progress on the status line: download, check, storing, then `name in slot n`. The new slot holds the firmware as an install from a computer would leave the FM-1. Load it with **PLAY** in the library, as any other.
+
+Some packages hold more than the chip can place (ChoralRoot 0.46, for example): they show **PC**. Install those from a computer, then **SAVE** them. If the store downloads one all the same (a catalogue that does not list it yet), it says `Needs a computer` and writes nothing.
 
 ---
 

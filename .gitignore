@@ -28,8 +28,13 @@ __pycache__/
 # ESP-IDF's component manager fetches these (dependencies.lock pins them).
 /tests/usbkey-s3/managed_components/
 /tests/usbkey-s3/sdkconfig.old
+/tests/store-s3/managed_components/
+/tests/store-s3/sdkconfig.old
 # Written by make_updater.py from the chip build.
 /launcher/updater_app/chip_image.inc
 /launcher/launcher_app/web/
 /launcher/updater_app/web/
+/launcher/store_updater_app/store_image.inc
+/launcher/store_updater_app/store_package.bin
+/launcher/store_updater_app/web/
 /launcher/rating_preview.png

@@ -1942,14 +1942,16 @@ void app_main(void) {
   if (key_now) {
     mode = 'K';
     printf("Fallback armed: library through the ROM key\n");
+  } else if (s_store_back) {
+    printf("Back from the store program: library\n");   // (no prompt: the launcher waits for its chip)
   } else {
     printf("Board %s. Wiring: GPIO20=D+  GPIO19=D-  GND=GND  GPIO%d-2k2-D+  GPIO%d-2k2-D-  GPIO%d=VBUS divider\n",
            BOARD_NAME, (int)PIN_PU_DP, (int)PIN_PU_DM, (int)PIN_VBUS);
     printf("MODE? B=library (default), K=library through the ROM key, L=capture the launcher, D=dump/restore,"
-           " T=key timing test\n");
+           " T=key timing test, S=start the store program\n");
     fflush(stdout);
     if (uart_read_bytes(CONFIG_ESP_CONSOLE_UART_NUM, &c, 1, pdMS_TO_TICKS(1500)) == 1 &&
-        (c == 'B' || c == 'K' || c == 'L' || c == 'D' || c == 'T')) {
+        (c == 'B' || c == 'K' || c == 'L' || c == 'D' || c == 'T' || c == 'S')) {
       mode = c;
       typed = true;
     }
@@ -1959,6 +1961,13 @@ void app_main(void) {
   s_sleep_ok = IDLE_SLEEP && !typed;
   printf("Idle sleep: %s\n", s_sleep_ok ? "on (after the gesture window, until the next power-on)"
                                         : (typed ? "off (mode typed on the console)" : "off (IDLE_SLEEP 0)"));
+  // Mode S (bench): the store program at once, as the launcher's STORE does (storeprog_impl.c). With no launcher on
+  // USB it hands the chip back within 20 s.
+  if (mode == 'S') {
+    uint8_t *z = heap_caps_malloc(FLASH_SIZE, MALLOC_CAP_SPIRAM);
+    printf("Store: %s\n\n== END ==\n", z ? store_start(z) : "no PSRAM");
+    for (;;) vTaskDelay(pdMS_TO_TICKS(1000));
+  }
   // Mode K reads the library once the ROM is open: the key comes first.
   if ((mode == 'B' || mode == 'L') && !lib_init(mode)) {
     printf("\n== END ==\n");
