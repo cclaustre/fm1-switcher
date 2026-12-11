@@ -24,6 +24,9 @@
  *                                              is made when ARP is pressed: a slot rated meanwhile keeps its place
  *   GLO                                        sort the slots themselves by rating, the best first, the empty ones
  *                                              last (press twice)
+ *   LFO                                        the STORE: the chip hands over to its store program (WiFi, the
+ *                                              catalogue of firmwares, installs into free slots); HOME there comes
+ *                                              back here (store_link.c, store_page.c)
  * The library opens on the current firmware's slot (the one it was loaded from or saved to), else on the first
  * empty slot.
  * A firmware's colour comes from its fingerprint: the same firmware has the same colour everywhere.
@@ -39,14 +42,14 @@
 #define SX_ID1 0x46u
 #define SX_ID2 0x4Cu
 enum { CMD_HELLO = 0x01, CMD_LIST = 0x02, CMD_LOG = 0x03, CMD_LOAD = 0x10, CMD_SAVE = 0x11, CMD_ERASE = 0x12,
-       CMD_RENAME = 0x13, CMD_SWAP = 0x14, CMD_RATE = 0x15, CMD_SORT = 0x16,
+       CMD_RENAME = 0x13, CMD_SWAP = 0x14, CMD_RATE = 0x15, CMD_SORT = 0x16, CMD_STORE = 0x17,
        CMD_INFO = 0x41, CMD_SLOT = 0x42, CMD_STATUS = 0x43, CMD_SPACE = 0x44, CMD_SLOTX = 0x45, CMD_LOGLINE = 0x46 };
 #define LOG_LINES 96u                    /* the chip's log, as shown (long lines wrapped) */
 #define LOG_LEN 44u
 #define LOG_ROWS 9                       /* lines on the screen */
 #define LOG_W 226                        /* pixels a line may take */
 #define SWAP_WAIT_MS 2000u               /* a SWAP's answer: the next one waits for it, at most this long */
-#define PROTO_VERSION 5u
+#define PROTO_VERSION 6u
 #define SLOT_CURRENT 0x7Fu               /* LOAD 7F: the "current" firmware */
 #define RATING_MAX 3u                    /* stars */
 #define RATE_SEND_MS 700u                /* a rating goes to the chip this long after its last press */
@@ -95,7 +98,7 @@ static struct {
     int32_t sel, top;
     uint8_t view;                        /* 0 list, 1 page */
     uint32_t btn;
-    char status[32];
+    char status[44];                     /* (STATUS: 40 letters at most) */
     uint16_t status_color;
     uint32_t confirm_until;
     int32_t confirm_btn;                 /* the button waiting for its second press (-1 none) */
@@ -119,7 +122,10 @@ static struct {
     uint8_t follow;                      /* after a SORT: the selection goes where this firmware went */
     uint32_t follow_crc;
     uint16_t follow_seq;
-} ui = {.confirm_btn = -1, .view = 1, .rate_slot = -1};
+    int32_t later;                       /* PLAY, SAVE, REC or HOME pressed while the chip worked: done once it
+                                          * is free (-1 none) */
+    int32_t later_slot;                  /* the slot selected then */
+} ui = {.confirm_btn = -1, .view = 1, .rate_slot = -1, .later = -1};
 
 static struct {
     uint32_t n;
@@ -264,7 +270,7 @@ static uint16_t slot_color(int32_t s) { return chip.used[s] ? accent(chip.crc[s]
 /* ---------------------------------------------------------------- SysEx --- */
 static int send_cmd(uint8_t cmd, const uint8_t *data, uint32_t n)
 {
-    uint8_t f[40];                       /* RENAME: slot + NAME_MAX letters */
+    uint8_t f[80];                       /* the longest: the store's JOIN, a network + a password of 63 letters */
     uint32_t i, k = 0;
     if (n > sizeof f - 6u)
         return -1;
@@ -298,6 +304,7 @@ static void chip_reset(void)
     ui.rate_slot = -1;
     ui.ask = 0;
     ui.follow = 0;
+    ui.later = -1;
     ui.sel = ui.top = 0;
     ui.edit = 0;
     ui.move = ui.move_wait = 0;
@@ -460,16 +467,26 @@ static void sort_done(void)
     view_refresh();
 }
 
+/* the STORE pages (LFO): their state and frames here, their controls and drawing with the rest (store_page.c) */
+#include "store_link.c"
+static void store_input(void);
+static void store_frame(uint32_t now);
+static void store_draw(void);
+
 /* a frame from the host (the bytes between F0 and F7): 1 if it is ours */
 int app_sysex(const uint8_t *p, uint32_t n)
 {
     uint32_t s;
     if (n < 4u || p[0] != SX_ID0 || p[1] != SX_ID1 || p[2] != SX_ID2)
         return 0;
+    if (store_sysex(p, n))               /* (the store program's frames) */
+        return 1;
     switch (p[3]) {
     case CMD_INFO:                       /* slots, current present, crc(5), KB(2), version(3), name, 00, maker */
         if (n < 16u)
             break;
+        if (store_shown())               /* (the main firmware again: the store is over) */
+            store_left();
         chip.linked = 1;
         chip.session = plat_usb_session();
         chip.nslots = (uint8_t)(p[4] > MAX_SLOTS ? MAX_SLOTS : p[4]);
@@ -531,10 +548,18 @@ int app_sysex(const uint8_t *p, uint32_t n)
         if (n < 5u)
             break;
         {
-            char t[32];
-            name_from(t, p + 5, n - 5u);
+            char t[44];
+            text_from(t, p + 5, n - 5u, 40);
+            if (st.on) {                 /* the store program's */
+                store_status(p[4], t);
+                break;
+            }
+            if (st.opening && p[4] == 2u)    /* the chip could not hand over: the library stays */
+                st.opening = 0;
             chip.busy = (uint8_t)(p[4] == 1u);
             ui.move_wait = 0;            /* (a SWAP's answer: the next may go) */
+            if (p[4] == 2u)              /* (the work failed: a press kept for after it is dropped) */
+                ui.later = -1;
             /* (a rating's "Rated..." once the selection left that slot: old news, not shown) */
             if (!(ui.ask == CMD_RATE && p[4] == 0u && ui.sel != ui.ask_slot))
                 set_status(t[0] ? t : (p[4] == 2u ? "Error" : "OK"),
@@ -599,7 +624,10 @@ static void move_sel(int32_t d)
         p += n;
     sel_to(ui.vis[p]);
     ui.confirm_btn = -1;
-    if (!chip.busy)                      /* the status was about the slot left (a question too); the chip's */
+    if (ui.later >= 0) {                 /* a press kept for after the chip's work: it was for the slot left */
+        ui.later = -1;
+        set_status("Cancelled", C_GRAY);
+    } else if (!chip.busy)               /* the status was about the slot left (a question too); the chip's */
         set_status("", C_GRAY);          /* progress stays while it works */
 }
 
@@ -847,7 +875,26 @@ static void press(int32_t b)
         return;
     }
     if (chip.busy) {
-        set_status("Please wait...", C_WARN);
+        /* the chip works (keeping the current firmware at the library's opening: seconds): PLAY, SAVE, REC and
+         * HOME are kept and done once it is free (app_frame); until 2026-12-10 they were dropped, and the
+         * "Ready" that followed looked like the end of a SAVE never sent */
+        static const char *const NAMES[NB] = {[B_PLAY] = "PLAY", [B_SAVE] = "SAVE", [B_REC] = "REC",
+                                              [B_HOME] = "HOME"};
+        if (b < NB && NAMES[b]) {
+            char t[32];
+            t[0] = 0;
+            str_cat(t, NAMES[b]);
+            str_cat(t, " once the chip is free");
+            ui.later = b;
+            ui.later_slot = ui.sel;
+            set_status(t, C_WARN);
+        } else
+            set_status("Please wait...", C_WARN);
+        return;
+    }
+    if (b == B_LFO) {                    /* the store */
+        rate_flush();
+        store_open();
         return;
     }
     if (b == B_GLO) {                    /* the slots sorted by rating, in the chip */
@@ -932,8 +979,14 @@ static void press(int32_t b)
 
 static void input(void)
 {
-    uint32_t btn = plat_buttons(), k, lit = 0;
-    int32_t e = plat_enc(EN_SELECT) + plat_enc(EN_PRESET);
+    uint32_t btn, k, lit = 0;
+    int32_t e;
+    if (store_shown()) {                 /* the store's pages: their own controls */
+        store_input();
+        return;
+    }
+    btn = plat_buttons();
+    e = plat_enc(EN_SELECT) + plat_enc(EN_PRESET);
     if (ui.edit && (!chip.linked || chip.busy))  /* the link went down: no rename */
         ui.edit = 0;
     if (ui.move && (!chip.linked || chip.busy || ui.view))
@@ -969,7 +1022,7 @@ static void input(void)
         else if (k == B_OCTUP)
             move_sel(1);
         else if (k == B_PLAY || k == B_SAVE || k == B_REC || k == B_HOME || k == B_SEL || k == B_EDIT ||
-                 k == B_SEQ || k == B_FX || k == B_ENV || k == B_ARP || k == B_GLO)
+                 k == B_SEQ || k == B_FX || k == B_ENV || k == B_ARP || k == B_GLO || k == B_LFO)
             press((int32_t)k);
     }
     ui.btn = btn;
@@ -997,7 +1050,7 @@ static void input(void)
                 lit |= 1u << B_HOME;
             if (!ui.view && ui.show == SHOW_ALL && chip.known[ui.sel])
                 lit |= 1u << B_SEQ;
-            lit |= 1u << B_FX | 1u << B_GLO;
+            lit |= 1u << B_FX | 1u << B_GLO | 1u << B_LFO;
         }
     }
     plat_glow(1);
@@ -1139,7 +1192,7 @@ static int32_t badge(int32_t x, int32_t y, const char *s, uint16_t c, uint16_t b
 /* a text cut to width w (with dots) */
 static void text_fit(int32_t x, int32_t y, const felucca_font_t *f, const char *s, uint16_t c, int32_t w)
 {
-    char t[NAME_MAX + 16];
+    char t[48];
     uint32_t n;
     str_copy(t, s, sizeof t - 1u);
     if (text_w(f, t) <= w) {
@@ -1449,7 +1502,7 @@ static void draw_footer(void)
     int32_t i, n = ui.nvis, x0;
     cv_begin(240, 60, C_BG);
     cv_rect(0, 0, 240, 1, C_LINE);
-    cv_text(10, 5, &FONT_S, ui.status, ui.status_color ? ui.status_color : C_GRAY);
+    text_fit(10, 5, &FONT_S, ui.status, ui.status_color ? ui.status_color : C_GRAY, 222);
     if (ui.view && chip.linked && n && !ui.edit && !ui.log) {   /* the dots: one per slot shown (7 px apart past 18;
                                                                  * not in the log opened from the page: its help is there) */
         int32_t step = n > 18 ? 7 : 12, dot = n > 18 ? 5 : 6;
@@ -1471,7 +1524,7 @@ static void draw_footer(void)
         cv_text(10, 43, &FONT_XS, "SEQ: done", C_DIM);
     } else if (!ui.view && !ui.edit) {                          /* (no dots in the list: three lines of help) */
         cv_text(10, 21, &FONT_XS, "SEL page  PLAY load  SAVE store  REC clear", C_DIM);
-        cv_text(10, 33, &FONT_XS, "EDIT name  SEQ move  FX chip log", C_DIM);
+        cv_text(10, 33, &FONT_XS, "EDIT name  SEQ move  FX chip log  LFO store", C_DIM);
         cv_text(10, 45, &FONT_XS, "ENV rate  ARP show  GLO sort by rating", C_DIM);
     } else {
         cv_text(10, 43, &FONT_XS, ui.edit ? "" : "SEL list  PLAY load  SAVE store  EDIT name", C_DIM);
@@ -1479,8 +1532,14 @@ static void draw_footer(void)
     cv_blit(0, 180);
 }
 
+#include "store_page.c"
+
 static void draw(void)
 {
+    if (store_shown()) {
+        store_draw();
+        return;
+    }
     draw_header();
     if (ui.log)
         draw_log();
@@ -1509,7 +1568,10 @@ void app_frame(void)
      * the host listens); a new USB host = start over */
     if (chip.linked && plat_usb_session() != chip.session)
         chip_reset();
-    if (!chip.linked && now - chip.hello_at >= 1000u && plat_sysex_queued() == 0u) {
+    if (store_shown())                   /* the store: its link, its timers */
+        store_frame(now);
+    /* (the store program answers HELLO too: with S_INFO, its pages) */
+    if (!chip.linked && !st.on && now - chip.hello_at >= 1000u && plat_sysex_queued() == 0u) {
         uint8_t v = PROTO_VERSION;
         chip.hello_at = now;
         send_cmd(CMD_HELLO, &v, 1);
@@ -1517,6 +1579,14 @@ void app_frame(void)
     /* a rating, once its presses stop (not while the chip works or a SWAP waits: it goes after) */
     if (ui.rate_slot >= 0 && (int32_t)(now - ui.rate_at) >= 0 && chip.linked && !chip.busy && !ui.move_wait)
         rate_flush();
+    /* a press kept while the chip worked: done now it is free (its question, if it asks one, comes now too) */
+    if (ui.later >= 0 && chip.linked && !chip.busy && !ui.move_wait && !ui.ask && !ui.edit && !ui.log &&
+        !ui.move) {
+        int32_t b = ui.later;
+        ui.later = -1;
+        if (b == B_HOME || ui.sel == ui.later_slot)
+            press(b);
+    }
     /* RATE or SORT with no answer: a chip older than them (it ignores them); the list asked again shows the truth */
     if (ui.ask && (int32_t)(now - ui.ask_until) >= 0) {
         ui.ask = 0;

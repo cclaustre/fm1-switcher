@@ -183,6 +183,11 @@ static void dlog(const char *fmt, ...) {
   dlog_put(t);
 }
 
+// The launcher's STORE pages (storeprog_impl.c, included further down).
+static bool s_store_back;              // this start follows the store program: the launcher is served at once
+static void store_back_check(bool power_on);
+static void do_store(void);
+
 static void boots_save(void) {
   if (!s_nvs_ok) return;
   nvs_set_blob(s_nvs, "boots", s_boots, sizeof s_boots);
@@ -930,6 +935,7 @@ static bool boot_early(void) {
   snprintf(t, sizeof t, "= %s q%u/%u%s, up %u ms", reset_text(why), (unsigned)s_boots[0].quick,
            (unsigned)QUICK_BOOTS, key ? " KEY" : s_quick_fired ? " LIB" : "", (unsigned)s_boots[0].t_main);
   dlog_put(t);
+  store_back_check(s_power_on);  // (back from the store program: storeprog_impl.c)
   return key != 0;
 }
 
@@ -1345,7 +1351,7 @@ static bool soft_key_to_rom(int ms) {
 
 // ---------------------------------------------------------------- protocol
 enum { CMD_HELLO = 0x01, CMD_LIST = 0x02, CMD_LOG = 0x03, CMD_LOAD = 0x10, CMD_SAVE = 0x11, CMD_ERASE = 0x12,
-       CMD_RENAME = 0x13, CMD_SWAP = 0x14, CMD_RATE = 0x15, CMD_SORT = 0x16,
+       CMD_RENAME = 0x13, CMD_SWAP = 0x14, CMD_RATE = 0x15, CMD_SORT = 0x16, CMD_STORE = 0x17,
        CMD_INFO = 0x41, CMD_SLOT = 0x42, CMD_STATUS = 0x43, CMD_SPACE = 0x44, CMD_SLOTX = 0x45, CMD_LOGLINE = 0x46,
        CMD_UPD_OFFER = 0x20, CMD_UPD_DATA = 0x21, CMD_UPD_READ = 0x50 };   // chip update
 #define SLOT_CURRENT 0x7F
@@ -1927,6 +1933,8 @@ static void serve_open_launcher(void) {
         do_rate(arg, f[6]);
       } else if (cmd == CMD_SORT) {
         do_sort();
+      } else if (cmd == CMD_STORE) {
+        do_store();                                  // (returns only when the store could not start)
       } else if (cmd == CMD_SAVE && arg < NSLOTS) {
         do_save(arg);
       } else if (cmd == CMD_ERASE && arg < NSLOTS) {
@@ -2127,6 +2135,9 @@ static bool upd_fetch(uint32_t off, uint32_t len) {
   return false;
 }
 
+// The store program: its package (received like a chip update) and its start.
+#include "storeprog_impl.c"
+
 // Ends the update session: the updater keeps running and shows the last status.
 static void upd_close(void) {
   midi_stop();
@@ -2179,6 +2190,21 @@ static void chip_update(void) {
   if (!upd_fetch(0, first)) {
     send_status(2, "Transfer failed");
     upd_close();
+    return;
+  }
+  if (!memcmp(s_b, STP_MAGIC, 8)) {             // a store package (storeprog_impl.c)
+    bool ok;
+    const char *t = store_receive(size, crc, first, &ok);
+    if (!ok || !s_lan_ok) {
+      send_status(ok ? 0 : 2, ok ? "Store kept. No launcher yet" : t);
+      upd_close();
+      return;
+    }
+    send_status(0, t);
+    host_wait_ms(1500);                          // (time to read it)
+    splash_set("LIBRARY", UPDATER_PRODUCT, 0);
+    if (!soft_key_to_rom(10000)) arm_key_and_restart("No ROM mode after the soft key");
+    library_rom();
     return;
   }
   esp_app_desc_t nd;
@@ -2265,9 +2291,16 @@ static void watch_firmware(bool quick) {
   s_seen_ver = s_dev_bcd;
   dlog("On USB: %s", s_seen_name);
 
+  bool from_store = s_store_back;                // (the first device of this start only)
+  s_store_back = false;
   if (s_loaded_slot >= 0) {                      // the firmware a LOAD just wrote: its real names
     slot_t *s = &s_slot[s_loaded_slot];
     learn_names(s->crc, s_seen_name, s_seen_maker, s_seen_ver);
+    if (s->used && !s->ver && s_seen_ver) {      // its version too, when the slot had none (installed by the store)
+      slot_t d = *s;
+      d.ver = s_seen_ver;
+      if (slot_details((unsigned)s_loaded_slot, &d) == SS_OK) log_t("Slot %d: version %04X", s_loaded_slot + 1, d.ver);
+    }
     if (last_get() == s_loaded_slot) lastid_learn();
     s_loaded_slot = -1;
   }
@@ -2278,6 +2311,13 @@ static void watch_firmware(bool quick) {
     return;
   }
   app_confirm();
+  if (is_launcher(s_dev_product) && from_store) {   // back from the store program: the launcher it served
+    log_t("Back from the store: serving the launcher");
+    dlog("Back from the store");
+    pad_seen();
+    serve_open_launcher();
+    return;
+  }
   if (is_launcher(s_dev_product)) {   // the launcher started by itself
     launcher_check();
     return;
@@ -2383,6 +2423,7 @@ static void library_watch(void) {
     bool quick = s_quick_fired;         // (for the first device only: not for a firmware a LOAD starts)
     s_quick_fired = false;
     if (rom) {
+      s_store_back = false;             // (the FM-1 is not on the launcher the store served)
       if (rom_claim()) {
         s_seen_name[0] = 0;
         splash_set("LIBRARY", "FM-1", 0);

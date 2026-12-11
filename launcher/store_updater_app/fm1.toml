@@ -1,0 +1,21 @@
+# The store updater: the chip updater carrying the store program (the chip's WiFi program for the launcher's catalogue).
+# Built by ..\make_store_updater.ps1, which first writes store_image.inc from tests\store-s3's build.
+# Its image is bigger than the default app slot holds (581,564 B less the updater's code): a bigger app area.
+# Installing it writes [0x4000, 0xC0000) of the FM-1, so the data the firmware there kept in [0x93000, 0xC0000) goes.
+app_end = 0xC0000
+name = "STORE_UPDATE"
+id_prefix = "FM-1_43"          # package identity: dev FM-1_4300
+usb_manufacturer = "fm1-switcher"
+usb_product = "FM-1 Switcher Update"   # the chip knows the updater by this name (library_impl.c UPDATER_PRODUCT)
+o2 = []
+ble = false
+companion = false
+tagline = "installs the WiFi store program on the Switcher chip"
+licence = "MPL-2.0"
+credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Hugelton Instruments), MPL-2.0."
+author = "Cyrille Claustre"
+repo = "https://github.com/cclaustre/fm1-switcher"
+install = "https://github.com/cclaustre/fm1-switcher/blob/main/docs/INSTALL.md#updates"
+screenshot = "screenshot.png"     # relative to this folder: fm1-base takes an app folder not named app as the repository's root
+description = "Store updater: the internal chip keeps the WiFi store program it carries, for the launcher's catalogue."
+tags = ["utility"]

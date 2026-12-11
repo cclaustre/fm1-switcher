@@ -7,7 +7,16 @@
  * Nothing to press. Installed from a computer like any firmware; the chip then opens the library by itself.
  * SysEx protocol: ../PROTOCOL.md ("Chip update"). Part of fm1-base's unity build (gfx.c in scope). */
 
-#include "chip_image.inc"   /* CHIP_IMG[], CHIP_IMG_SIZE, CHIP_IMG_CRC, CHIP_IMG_LABEL */
+/* The store updater (../store_updater_app) is this file with its own image and words: UPD_IMAGE_INC (a path from
+ * this folder), UPD_TITLE, UPD_LINE. */
+#ifndef UPD_IMAGE_INC
+#define UPD_IMAGE_INC "chip_image.inc"
+#endif
+#ifndef UPD_TITLE
+#define UPD_TITLE "CHIP UPDATE"
+#define UPD_LINE "A new firmware for the internal chip"
+#endif
+#include UPD_IMAGE_INC          /* CHIP_IMG[], CHIP_IMG_SIZE, CHIP_IMG_CRC, CHIP_IMG_LABEL */
 
 /* frames: F0 7D 46 4C cmd ... F7 */
 #define SX_ID0 0x7Du
@@ -255,9 +264,9 @@ static void draw(void)
     uint32_t pct = upd.top * 100u / CHIP_IMG_SIZE;           /* (the image: 1 MiB at most, no overflow) */
 
     cv_begin(240, 34, C_BG);
-    cv_text(10, 2, &FONT_B, "CHIP UPDATE", C_WHITE);
+    cv_text(10, 2, &FONT_B, UPD_TITLE, C_WHITE);
     cv_rect(230, 7, 6, 6, upd.linked ? C_OK : C_ERR);          /* the chip: a light */
-    cv_text(10, 18, &FONT_XS, "A new firmware for the internal chip", C_GRAY);
+    cv_text(10, 18, &FONT_XS, UPD_LINE, C_GRAY);
     cv_rect(0, 33, 240, 1, C_LINE);
     cv_blit(0, 0);
 
