@@ -8,9 +8,9 @@ A Seeed XIAO ESP32S3 Plus, soldered inside the FM-1, is the FM-1's USB host. It 
 
 With the optional **WiFi store**, the library also browses a catalogue of community firmwares and installs them into free slots, from the FM-1 itself. Each firmware comes from its author's own GitHub release, listed in a public catalogue ([fm1-switcher-catalog](https://github.com/cclaustre/fm1-switcher-catalog)): nothing is rehosted. The store needs a 2.4 GHz antenna on the XIAO. Without one, leave the store out: the chip then never turns its radio on, and the library works the same.
 
-**Status: beta.** Tested on one FM-1. It needs soldering inside the FM-1, next to its LiPo battery: at your own risk; opening the FM-1 may void its warranty.
+**Status:** tested on one FM-1. It needs soldering inside the FM-1, next to its LiPo battery: at your own risk; opening the FM-1 may void its warranty.
 
-<!-- video: paste here the URL GitHub gives for the uploaded switcher-demo video -->
+https://github.com/user-attachments/assets/c57d97e5-7a01-4738-8589-97df66849b6a
 
 <p align="center">
   <img src="docs/img/screen-list.jpg" width="250" alt="The library list: slots with their names, ratings and the active firmware">
