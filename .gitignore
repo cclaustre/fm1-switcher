@@ -43,3 +43,5 @@ graphify-out/
 
 # Photos and video work files: published only by hand, after review.
 /media/
+# Release files: built, then uploaded by hand.
+/dist/

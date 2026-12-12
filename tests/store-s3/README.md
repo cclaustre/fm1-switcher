@@ -39,7 +39,7 @@ chip's log and the STATUS texts never name a network.
 | Main firmware + WiFi, `-Og` (first attempt, dropped) | 1,069,296 | 681,551 |
 | Main firmware + WiFi, `-Os`, IPv6 off | 955,104 | 631,136 |
 | Store program, its parts linked in but no pages yet (2026-12-10) | 725,328 | 498,695 |
-| **Store program with its pages** (2026-12-12, `sdkconfig.defaults`) | **733,728** | **505,803** |
+| **Store program with its pages** (2026-12-12, `sdkconfig.defaults`) | **733,728** | **505,800** |
 | Store program without WPA3 (SAE), 2026-12-10 | 704,096 | 483,310 |
 
 The store program includes the slot store (`../usbkey-s3/main/slotstore.c`, the same file as the
