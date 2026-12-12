@@ -12,6 +12,7 @@
 #include "esp_log.h"
 #include "esp_netif.h"
 #include "esp_wifi.h"
+#include "esp_chip_info.h"
 
 #define BIT_UP     BIT0
 #define BIT_FAIL   BIT1
@@ -49,6 +50,10 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
 int net_start(void) {
   if (s_started)
     return NET_OK;
+  esp_chip_info_t ci;
+  esp_chip_info(&ci);
+  if (!(ci.features & CHIP_FEATURE_WIFI_BGN))   // (every ESP32-S3 has it: a guard for another chip)
+    return NET_E_NORADIO;
   if (!s_ev && !(s_ev = xEventGroupCreate()))
     return NET_E_MEM;
   if (!s_netif_init) {
@@ -82,7 +87,10 @@ int net_start(void) {
 int net_scan(net_ap_t *aps, int max) {
   if (!s_started)
     return NET_E_WIFI;
-  wifi_scan_config_t sc = {.show_hidden = false};
+  // Passive: the chip only listens for the networks' beacons (most send one every ~100 ms), it sends no probe.
+  // So nothing goes out before a network is heard: with no antenna on, none usually is (Espressif advises
+  // against transmitting without one). 13 channels x 240 ms: ~3 s.
+  wifi_scan_config_t sc = {.show_hidden = false, .scan_type = WIFI_SCAN_TYPE_PASSIVE, .scan_time.passive = 240};
   if (esp_wifi_scan_start(&sc, true) != ESP_OK)
     return NET_E_WIFI;
   uint16_t n = NET_SCAN_MAX;
@@ -334,6 +342,7 @@ const char *net_text(int e) {
     case NET_E_HTTP: return "Download failed";
     case NET_E_FULL: return "File too large";
     case NET_E_MEM: return "Out of memory";
+    case NET_E_NORADIO: return "this chip has none";
     default: return "WiFi error";
   }
 }

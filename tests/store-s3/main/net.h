@@ -15,11 +15,14 @@ typedef struct {
 } net_ap_t;
 
 enum { NET_OK = 0, NET_E_WIFI = -1, NET_E_AUTH = -2, NET_E_NOAP = -3, NET_E_TIMEOUT = -4,
-       NET_E_HTTP = -5, NET_E_FULL = -6, NET_E_MEM = -7 };
+       NET_E_HTTP = -5, NET_E_FULL = -6, NET_E_MEM = -7, NET_E_NORADIO = -8 };
 
-// Radio on, station mode, not connected yet.
+// Below this, the strongest network heard hints at an antenna missing (or far networks only).
+#define NET_WEAK_DBM (-80)
+
+// Radio on, station mode, not connected yet. NET_E_NORADIO: the chip has no WiFi.
 int net_start(void);
-// The networks in range, strongest first; returns how many (<= max), or < 0.
+// The networks in range (a passive scan: nothing sent), strongest first; returns how many (<= max), or < 0.
 int net_scan(net_ap_t *aps, int max);
 // Joins ssid (pass "" for an open network); waits up to timeout_ms for an address.
 int net_connect(const char *ssid, const char *pass, int timeout_ms);

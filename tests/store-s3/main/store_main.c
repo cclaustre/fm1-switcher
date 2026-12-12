@@ -660,6 +660,22 @@ again:
   if (more) goto again;
 }
 
+// After a scan of n networks (s_aps): none heard, or only weak ones, says the antenna may be off (the chip cannot
+// sense it: a guess from what it hears). True when it said so.
+static bool antenna_hint(int n) {
+  if (n <= 0) {
+    dlog("Store: no network heard");
+    say(2, "No network heard: is the antenna on?");
+    return true;
+  }
+  if (s_aps[0].rssi < NET_WEAK_DBM) {        // (the strongest first)
+    dlog("Store: weak networks only (%d dBm)", s_aps[0].rssi);
+    say(2, "Weak signal: is the antenna on?");
+    return true;
+  }
+  return false;
+}
+
 // At the start: the networks in range (their list then goes to the WiFi page as a scan's), and the strongest one
 // saved joined with its password; the next ones saved if that fails. None: W_FAILED (the WiFi page).
 static void auto_join(void) {
@@ -687,7 +703,7 @@ static void auto_join(void) {
   if (n < 0) {
     dlog("Store: WiFi: %s", net_text(n));
     say(2, "WiFi: %s", net_text(n));
-  } else {
+  } else if (!antenna_hint(n)) {
     dlog("Store: no network saved in range");
     say(2, "No saved network here");
   }
@@ -710,7 +726,7 @@ static void worker(void *arg) {
         s_nap = n > 0 ? n : 0;
         s_aps_seq++;
         if (n < 0) say(2, "WiFi: %s", net_text(n));
-        else say(0, n ? "%d networks" : "No network found", n);
+        else if (!antenna_hint(n)) say(0, "%d networks", n);
         break;
       }
       case J_JOIN:

@@ -39,7 +39,7 @@ chip's log and the STATUS texts never name a network.
 | Main firmware + WiFi, `-Og` (first attempt, dropped) | 1,069,296 | 681,551 |
 | Main firmware + WiFi, `-Os`, IPv6 off | 955,104 | 631,136 |
 | Store program, its parts linked in but no pages yet (2026-12-10) | 725,328 | 498,695 |
-| **Store program with its pages** (2026-12-11, `sdkconfig.defaults`) | **733,392** | **505,548** |
+| **Store program with its pages** (2026-12-11, `sdkconfig.defaults`) | **733,648** | **505,690** |
 | Store program without WPA3 (SAE), 2026-12-10 | 704,096 | 483,310 |
 
 The store program includes the slot store (`../usbkey-s3/main/slotstore.c`, the same file as the
@@ -132,8 +132,15 @@ build, is updated in place by an install: the package over the slot's own image,
 and rating kept, "current" moved to its partition first when it is that slot. Not run on the board.
 
 Since: the Library view (S_VIEW category `7E`, GLO after the last category): the entries the
-slots hold, UPDATE ones first (tested on the PC). Up to 8 saved networks (above). Neither run on
-the board.
+slots hold, UPDATE ones first (tested on the PC). Up to 8 saved networks (above). Installed on the
+board (2026-12-11): stable in use, no fault seen.
+
+Since: the antenna guard. Scans are passive (beacons only, 240 ms per channel, ~3 s): the chip
+sends nothing before a network is heard. An Espressif engineer advises against transmitting
+without an antenna (esp32.com, WROOM-32U thread); the chip cannot sense the U.FL antenna, so the
+store only says so when it hears no network, or only ones below −80 dBm (`NET_WEAK_DBM`). A chip
+without WiFi (`esp_chip_info`: no `CHIP_FEATURE_WIFI_BGN`; every ESP32-S3 has it) gets "WiFi: this
+chip has none". Not run on the board.
 
 ## Trying the network part on the devkit (no FM-1)
 
