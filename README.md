@@ -6,7 +6,7 @@ A firmware library inside the M-VAVE FM-1: keep up to 32 firmwares in it, each w
 
 A Seeed XIAO ESP32S3 Plus, soldered inside the FM-1, is the FM-1's USB host. It keeps the firmwares compressed in its own flash. You open the library from the firmware you are playing (press the lowest and highest keys in turn, three times, or three quick power-ons), pick another one on the FM-1's screen, and the FM-1 restarts on it.
 
-With the optional **WiFi store**, the library also browses a catalogue of community firmwares and installs them into free slots, from the FM-1 itself. Each firmware comes from its author's own GitHub release, listed in a public catalogue ([fm1-switcher-catalog](https://github.com/cclaustre/fm1-switcher-catalog)): nothing is rehosted.
+With the optional **WiFi store**, the library also browses a catalogue of community firmwares and installs them into free slots, from the FM-1 itself. Each firmware comes from its author's own GitHub release, listed in a public catalogue ([fm1-switcher-catalog](https://github.com/cclaustre/fm1-switcher-catalog)): nothing is rehosted. The store needs a 2.4 GHz antenna on the XIAO. Without one, leave the store out: the chip then never turns its radio on, and the library works the same.
 
 **Status: beta.** Tested on one FM-1. It needs soldering inside the FM-1, next to its LiPo battery: at your own risk; opening the FM-1 may void its warranty.
 

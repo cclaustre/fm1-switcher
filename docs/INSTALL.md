@@ -18,7 +18,7 @@ Once it is done, [MANUAL.md](MANUAL.md) explains how to use the library.
 | Resistor 15 kΩ | 1 | VBUS divider, bottom |
 | Thin insulated wire or classic 28-30AWG wire| about 50 cm | Five wires from the FM-1's board to the XIAO |
 | Kapton tape, a dab of glue | | To insulate the XIAO and hold each wire near its joint (small pads lift easily) |
-| 2.4 GHz antenna, U.FL | 1 | Only for the WiFi store (step 8), optional. On the XIAO's U.FL connector |
+| 2.4 GHz antenna, U.FL | 1 | Optional, only for the WiFi store (step 8). Fitted inside, on the XIAO's U.FL connector, in step 4 |
 
 **Tools**
 
@@ -90,6 +90,8 @@ Rules that protect the FM-1 and its battery:
 
 Place the XIAO flat where it fits without pressing on anything, insulated with Kapton on both faces. Fix each wire near its joint with glue or Kapton.
 
+**The antenna (optional, only for the WiFi store).** If you want the store (step 8), fit the antenna now, before you close the case: clip it on the XIAO's U.FL connector and lay it flat where it presses on nothing. On the prototype, it lies flat against the FM-1's board and passes under the battery's wire, not glued. Without the store, leave the connector free: the library works the same, and the chip never turns its radio on.
+
 **Photos of the prototype**
 
 D+ and D− are on the component side, next to the USB-C. Their wires go through the board's slots to the battery side, where the XIAO sits.
@@ -154,7 +156,7 @@ Some firmwares do not send their keys over USB: open the library with three quic
 
 The store installs firmwares from a catalogue over WiFi, from the FM-1 itself. It is a separate program for the chip; without it, the chip never turns its radio on.
 
-1. Put the antenna on the XIAO's U.FL connector. Without an antenna, do not install the store: see the manual, "No antenna, no store".
+1. The antenna must be on the XIAO's U.FL connector (fitted in step 4). Without an antenna, stop here: the library works the same, and the chip never turns its radio on. The manual's "The antenna is optional" covers both setups.
 2. From a computer, install `store_update.fwsc` on the FM-1, then unplug the computer and switch the FM-1 off and on, as for a chip update (below). The FM-1 shows **STORE UPDATE** while the chip takes the program.
 3. In the library, press **LFO**. The manual explains how to join your WiFi and install firmwares.
 

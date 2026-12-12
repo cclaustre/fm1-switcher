@@ -179,6 +179,17 @@ Press **REC**, then **REC** again within 3 seconds.
 
 Press **LFO** in the library. The chip switches to its store program: the screen says `Opening the store...` until it answers.
 
+**The antenna is optional: no antenna, no store.** Only the store uses the radio. The library (PLAY, SAVE, sorting, ratings) never turns it on, and works the same without an antenna. Pick one setup:
+
+| Setup | What to do | Then |
+|---|---|---|
+| With the store | Put a 2.4 GHz antenna on the XIAO's U.FL connector, then install `store_update.fwsc` (see 6. Updates) | **LFO** opens the store |
+| Without the store | Do not install `store_update.fwsc` | The chip has no WiFi program at all. **LFO** only says `No store: install store_update.fwsc` |
+
+**Store installed, but no antenna** (never fitted, or taken off): the store program stays in the chip, as Switcher has no command to remove it. The radio still stays off as long as you do not press **LFO**.
+
+**Why the antenna matters.** Espressif staff advise against transmitting without an antenna (esp32.com forum): it may damage the radio. The store listens before it sends anything: it looks for networks by their beacons only, and joins one only once heard. The chip cannot sense the antenna. When it hears no network it says `No network heard: is the antenna on?`; when it hears only weak ones (below −80 dBm), `Weak signal: is the antenna on?`. If you open the store with no antenna anyway, it usually hears nothing and sends nothing; it transmits only if it hears a network close by and joins it (a saved one at once, any other once you pick it and type its password).
+
 **The first time, join your WiFi.** The store lists the networks around (signal bars; `*` means a password). Select yours and press **PLAY**. Type the password on the keys:
 
 | Control | While typing |
@@ -241,6 +252,8 @@ The chip does nothing while a computer is connected: install the file, then unpl
 **Chip firmware** (`chip_update.fwsc`): install it from a computer. The FM-1 shows the update, the chip installs it and restarts, then the screen says `Chip up to date` and the library opens. Press **HOME** to go back to your firmware.
 
 If the chip's new firmware fails to start, the chip goes back to its previous one by itself.
+
+**Store program** (`store_update.fwsc`, optional): install it from a computer, the same way as the chip firmware. Only with the antenna on: see "The antenna is optional" in 4. Everyday tasks.
 
 ---
 
