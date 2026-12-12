@@ -16,7 +16,7 @@ Once it is done, [MANUAL.md](MANUAL.md) explains how to use the library.
 | Resistor 2.2 kΩ | 2 | Pull-ups for the USB key (D+ and D−) |
 | Resistor 10 kΩ | 1 | VBUS divider, top |
 | Resistor 15 kΩ | 1 | VBUS divider, bottom |
-| Thin insulated wire | about 50 cm | Five wires from the FM-1's board to the XIAO |
+| Thin insulated wire or classic 28-30AWG wire| about 50 cm | Five wires from the FM-1's board to the XIAO |
 | Kapton tape, a dab of glue | | To insulate the XIAO and hold each wire near its joint (small pads lift easily) |
 
 **Tools**
