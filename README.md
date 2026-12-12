@@ -6,7 +6,21 @@ A firmware library inside the M-VAVE FM-1: keep up to 32 firmwares in it, each w
 
 A Seeed XIAO ESP32S3 Plus, soldered inside the FM-1, is the FM-1's USB host. It keeps the firmwares compressed in its own flash. You open the library from the firmware you are playing (press the lowest and highest keys in turn, three times, or three quick power-ons), pick another one on the FM-1's screen, and the FM-1 restarts on it.
 
+With the optional **WiFi store**, the library also browses a catalogue of community firmwares and installs them into free slots, from the FM-1 itself. Each firmware comes from its author's own GitHub release, listed in a public catalogue ([fm1-switcher-catalog](https://github.com/cclaustre/fm1-switcher-catalog)): nothing is rehosted.
+
 **Status: beta.** Tested on one FM-1. It needs soldering inside the FM-1, next to its LiPo battery: at your own risk; opening the FM-1 may void its warranty.
+
+<!-- video: paste here the URL GitHub gives for the uploaded switcher-demo video -->
+
+<p align="center">
+  <img src="docs/img/screen-list.jpg" width="250" alt="The library list: slots with their names, ratings and the active firmware">
+  <img src="docs/img/screen-library.jpg" width="250" alt="A slot's card: name, maker, version, size and fingerprint">
+  <img src="docs/img/screen-loading.jpg" width="250" alt="LOADING: the chip writes the chosen firmware to the FM-1">
+</p>
+<p align="center">
+  <img src="docs/img/screen-catalog.jpg" width="250" alt="The store's catalogue, with HAVE and UPDATE badges">
+  <img src="docs/img/screen-store.jpg" width="250" alt="The store looking for networks">
+</p>
 
 ## What is here
 
@@ -19,6 +33,8 @@ A Seeed XIAO ESP32S3 Plus, soldered inside the FM-1, is the FM-1's USB host. It 
 | `tests/usbkey-s3/flashhelper/`, `splash/` | The flash helper and the copy screen: small programs the chip runs in the FM-1's RAM through its ROM |
 | `launcher/launcher_app/` | The launcher: the library on the FM-1's screen (an fm1-base app) |
 | `launcher/updater_app/` | The chip updater: an FM-1 firmware that carries a new chip firmware |
+| `tests/store-s3/` | The WiFi store: a separate chip program, started only while the store is open. Its `README.md` has the details |
+| `launcher/store_updater_app/` | The store updater: an FM-1 firmware that carries the store program to the chip |
 | `launcher/PROTOCOL.md` | The SysEx protocol between the launcher and the chip |
 | `hardware/` | The wiring diagram and the annotated photos of the prototype |
 | `brand/` | Logo and images |
@@ -32,7 +48,7 @@ A Seeed XIAO ESP32S3 Plus, soldered inside the FM-1, is the FM-1's USB host. It 
 
 ## Library rules
 
-- The library never ships a firmware, stock or custom, nor any flash dump. Slots fill only from your own FM-1 (SAVE).
+- The library never ships a firmware, stock or custom, nor any flash dump. Slots fill only from your own FM-1 (SAVE), or from the store, which downloads each firmware from its author's GitHub release and checks it against the catalogue (size, SHA-256) before it fills a slot.
 - To recover the FM-1 or go back to stock, use [M-Flasher](https://jvitkauskas.github.io/m-apps/flasher/) from a computer, as without the mod.
 
 ## Other ways to switch firmwares

@@ -18,6 +18,7 @@ Once it is done, [MANUAL.md](MANUAL.md) explains how to use the library.
 | Resistor 15 kΩ | 1 | VBUS divider, bottom |
 | Thin insulated wire or classic 28-30AWG wire| about 50 cm | Five wires from the FM-1's board to the XIAO |
 | Kapton tape, a dab of glue | | To insulate the XIAO and hold each wire near its joint (small pads lift easily) |
+| 2.4 GHz antenna, U.FL | 1 | Only for the WiFi store (step 8), optional. On the XIAO's U.FL connector |
 
 **Tools**
 
@@ -29,6 +30,7 @@ Once it is done, [MANUAL.md](MANUAL.md) explains how to use the library.
 
 - The chip firmware: `bootloader.bin`, `partition-table.bin`, `ota_data_initial.bin`, `fm1_usbkey.bin`.
 - The launcher: `switcher.fwsc`.
+- Optional, the WiFi store: `store_update.fwsc`.
 
 To build them yourself, see [BUILD.md](BUILD.md).
 
@@ -145,6 +147,16 @@ For each firmware you want in it:
 To keep the firmware you had before the mod, with its settings: restore your backup with M-Flasher (step 2), then do steps 2 to 4.
 
 Some firmwares do not send their keys over USB: open the library with three quick power-ons instead (on, off within 3 s, twice, then on). See the manual.
+
+---
+
+## 8. Optional: the WiFi store
+
+The store installs firmwares from a catalogue over WiFi, from the FM-1 itself. It is a separate program for the chip; without it, the chip never turns its radio on.
+
+1. Put the antenna on the XIAO's U.FL connector. Without an antenna, do not install the store: see the manual, "No antenna, no store".
+2. From a computer, install `store_update.fwsc` on the FM-1, then unplug the computer and switch the FM-1 off and on, as for a chip update (below). The FM-1 shows **STORE UPDATE** while the chip takes the program.
+3. In the library, press **LFO**. The manual explains how to join your WiFi and install firmwares.
 
 ---
 

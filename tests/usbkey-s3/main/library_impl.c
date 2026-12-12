@@ -1162,7 +1162,7 @@ static void sx_byte(uint8_t b) {
 
 static bool held(int n) { return n >= 0 && n < 128 && (s_held[n >> 3] >> (n & 7) & 1); }
 
-// The gesture (2026-12-06, the user's choice): the lowest key, the highest, the lowest, the highest, the lowest, the
+// The gesture: the lowest key, the highest, the lowest, the highest, the lowest, the
 // highest (GESTURE_PRESSES note-ons alternating between two notes GESTURE_SPAN apart, the lower one first), all within
 // GESTURE_SEQ_MS, with no other note-on between them. Note-offs do not matter. Before: the two keys held together
 // 2 s; AMB-1 plays by itself ("Notes: 29 on, 36..84, 7 held") and some of its chords held two such notes 2 s (65+91,
@@ -1427,7 +1427,7 @@ static void send_log(void) {
   }
   fl_send(CMD_LOGLINE, &n, 1, "Events, newest first (s):", NULL);
   n++;
-  // Newest first (the user's choice, 2026-12-06): each start's "=" line comes after its events.
+  // Newest first: each start's "=" line comes after its events.
   for (int i = s_dn - 1; i >= 0 && n < 0x7F; i--, n++) fl_send(CMD_LOGLINE, &n, 1, s_dl[i], NULL);
   log_t("-> LOG: %u lines", n);
 }

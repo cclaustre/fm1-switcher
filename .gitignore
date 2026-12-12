@@ -40,3 +40,6 @@ graphify-out/
 /launcher/store_updater_app/store_package.bin
 /launcher/store_updater_app/web/
 /launcher/rating_preview.png
+
+# Photos and video work files: published only by hand, after review.
+/media/
