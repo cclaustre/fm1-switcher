@@ -450,14 +450,18 @@ int main(int argc, char **argv) {
     store_init(&s);
     ss_mount(&s);
     unsigned n = 0;
+    CHECK(ss_room(&s) == PART_BLOCKS / SS_EST_BLOCKS, "room at start: %u", (unsigned)ss_room(&s));
     for (unsigned i = 0; i < SS_NSLOTS; i++) {
       ss_meta_t m = meta_for("fill", i);
+      uint32_t room = ss_room(&s);
       int e = ss_save(&s, i, g_img[1], &m);
+      CHECK(!(room && e == SS_E_FULL), "fill %u: room %u, yet refused", i, (unsigned)room);   // (pessimistic)
       if (e == SS_E_FULL) break;
       CHECK(e == SS_OK, "fill %u: %d", i, e);
       n++;
     }
-    printf("  image 1 (720 KiB of code, 128 KiB of settings, synthetic): %u slots fit in 11 MiB\n", n);
+    printf("  image 1 (720 KiB of code, 128 KiB of settings, synthetic): %u slots fit in 11 MiB, "
+           "%u counted at the start (900 KiB each)\n", n, (unsigned)(PART_BLOCKS / SS_EST_BLOCKS));
     if (n < SS_NSLOTS) {
       ss_meta_t m = meta_for("more", 99);
       CHECK(ss_save(&s, n, g_img[1], &m) == SS_E_FULL, "full: refused");

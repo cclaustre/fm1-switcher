@@ -108,7 +108,17 @@ static uint32_t text_from(char *d, const uint8_t *p, uint32_t n, uint32_t max)
 
 static uint32_t u21(const uint8_t *p) { return (uint32_t)p[0] << 14 | (uint32_t)p[1] << 7 | p[2]; }
 
-/* (str_eq: fm1-base's, bsp/chip/libc.c, in the unity build) */
+/* (str_eq: fm1-base's, bsp/chip/libc.c, in the unity build. The host simulator has no bsp/chip: the same here) */
+#ifdef PLAT_HOST
+static int str_eq(const char *a, const char *b)
+{
+    while (*a && *a == *b) {
+        a++;
+        b++;
+    }
+    return *a == *b;
+}
+#endif
 
 /* ---------------------------------------------------------------- the rows --- */
 static void rows_clear(void)

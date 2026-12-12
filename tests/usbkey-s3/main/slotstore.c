@@ -206,6 +206,17 @@ uint32_t ss_free_blocks(const ss_store_t *s) {
   return n;
 }
 
+uint32_t ss_room(const ss_store_t *s) {
+  uint32_t est = 0;
+  for (unsigned i = 0; i < SS_NSLOTS; i++)
+    if (s->hdr[i] != SS_NONE) {
+      uint32_t b = (s->meta[i].stored + SS_BLOCK - 1) / SS_BLOCK;   // (header block included)
+      if (b > est) est = b;
+    }
+  if (!est) est = SS_EST_BLOCKS;
+  return ss_free_blocks(s) / est;
+}
+
 void ss_reserve(ss_store_t *s, uint32_t first, uint32_t count, bool on) {
   for (uint32_t i = first; i < first + count && i < s->nblocks; i++) bit_set(s->resv, i, on);
 }

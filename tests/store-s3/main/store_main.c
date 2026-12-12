@@ -200,12 +200,16 @@ static void send_status(int code, const char *text) {
   fr_end();
 }
 
+// The installs that still fit, an estimate shown in the launcher: the slots empty, but no more than the room left
+// allows (ss_room: each counted at the largest slot's size). Not a limit: ss_save decides from the exact size. (ss_room
+// reads the block map the worker may be changing: an install's blocks counted or not yet, the next S_INFO says it.)
 static unsigned free_slots(void) {
   unsigned n = 0;
   taskENTER_CRITICAL(&s_mx);
   for (unsigned i = 0; i < SS_NSLOTS; i++) n += !s_lib[i].name[0];
   taskEXIT_CRITICAL(&s_mx);
-  return n;
+  uint32_t room = ss_room(&s_ss);
+  return room < n ? (unsigned)room : n;
 }
 
 // ---------------------------------------------------------------- the networks saved
@@ -515,6 +519,9 @@ static const char *install_one(unsigned fwi, unsigned fi, const char *tag, int *
   *upd = u >= 0;
   *slot = *upd ? u : slot_free();
   if (*slot < 0) return "Library full";
+  // (the room: only ss_save knows it, from the image compressed, after the download and before it writes anything.
+  // No estimate refuses one here: a 400 KB firmware with 800 KB free goes in. Not enough: "Library full", nothing
+  // written, the download for nothing.)
   if (!shop_file_ok(f)) return "Needs a computer";
   ss_meta_t old;
   if (*upd) {

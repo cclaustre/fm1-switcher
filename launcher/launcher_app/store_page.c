@@ -4,7 +4,8 @@
  *   WAIT     the chip hands over, a network is joined, the catalogue loads
  *   WIFI     the networks around (SAVED: the chip keeps its password, 8 networks at most): PLAY joins the one
  *            selected (its password first, typed on the keys, unless it is saved), SAVE types a new password for
- *            it, ARP scans again, FX forgets the one selected, SEL back to the catalogue
+ *            it, ARP scans again, REC forgets the one selected; SEL, FX or HOME back to the catalogue (HOME, not
+ *            connected: leaves the store)
  *   TEXT     a password or the filter, typed on the keys (the screen shows which key types what; G5, the last key,
  *            changes the letters: lower case, upper case, digits and signs); encoders change the letter at the
  *            cursor, OCT- / OCT+ move it, REC deletes, SEL hides the text, SAVE or PLAY ends, HOME or EDIT cancels
@@ -12,7 +13,8 @@
  *            ENV marks it, REC unmarks all, ARP the order, GLO the category, EDIT the filter, FX the WiFi
  *   CARD     one firmware: what it is, its files; encoders previous / next, OCT- / OCT+ scroll the text, ARP the
  *            next file, PLAY installs, ENV marks, SEL or HOME back to the list
- * HOME leaves the store (press twice): the chip goes back to its library. */
+ * HOME leaves the store (press twice) from WAIT, LIST, and WIFI when not connected: the chip goes back to its
+ * library. */
 
 /* the keys' letters: F3 .. F#5 (26 keys), in three sets that G5 (the last key) goes through */
 static const char *const KEYSET[3] = {"abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
@@ -254,6 +256,18 @@ static void store_exit(void)
         set_status("Leaving...", C_WARN);
 }
 
+/* back from the WiFi page, as from the card: to the list, or to the catalogue's page while it loads or failed
+ * (ARP there tries again); 0 when not connected (no other page then) */
+static int wifi_back(void)
+{
+    if (st.wifi != W_UP)
+        return 0;
+    st.page = st.cat == K_READY ? SP_LIST : SP_WAIT;
+    set_status("", C_GRAY);
+    return 1;
+}
+
+/* (until 2026-12-12 only SEL went back, and only with a catalogue; FX forgot a network: now REC) */
 static void wifi_press(int32_t b)
 {
     if (b == B_ARP) {
@@ -281,24 +295,23 @@ static void wifi_press(int32_t b)
             str_copy(st.pass_for, st.ap[st.ap_sel], 32);
             text_start(T_PASS, same ? st.text : "");
         }
-    } else if (b == B_FX) {              /* the network selected forgotten */
+    } else if (b == B_REC) {             /* the network selected forgotten */
         if (!st.ap_done || st.ap_sel >= (int32_t)st.nap || !st.ap_saved[st.ap_sel]) {
             set_status("That network is not saved", C_GRAY);
             return;
         }
-        if (confirmed(b, "Forget it? Press FX again")) {
+        if (confirmed(b, "Forget it? Press REC again")) {
             uint8_t f[1];
             f[0] = (uint8_t)st.ap_sel;
             send_cmd(S_FORGET, f, 1);
         }
-    } else if (b == B_SEL) {
-        if (st.wifi == W_UP && st.cat == K_READY) {
-            st.page = SP_LIST;
-            set_status("", C_GRAY);
-        } else
-            set_status("No catalog yet", C_GRAY);
-    } else if (b == B_HOME)
-        store_exit();
+    } else if (b == B_SEL || b == B_FX) {
+        if (!wifi_back())
+            set_status("Not connected: pick a network", C_GRAY);
+    } else if (b == B_HOME) {
+        if (!wifi_back())
+            store_exit();
+    }
     ui.redraw = 1;
 }
 
@@ -306,10 +319,8 @@ static void wifi_press(int32_t b)
 static void install_press(uint32_t fw, uint8_t flags, const char *name, int32_t file)
 {
     char t[48];
-    if (!st.free_slots) {
-        set_status("No free slot", C_ERR);
-        return;
-    }
+    /* (no check of free_slots here, an estimate since 2026-12-12: the store decides from the exact size, and says
+     * "Library full" at once when no slot is empty. Until then, 0 free stopped PLAY, an update too.) */
     if (st.nmark && st.page == SP_LIST) {
         uint32_t i;
         char n[8];
@@ -473,8 +484,8 @@ static uint32_t store_lit(void)
         return oct | 1u << B_REC | 1u << B_SEL | 1u << B_SAVE | 1u << B_PLAY | 1u << B_HOME | 1u << B_EDIT;
     case SP_WIFI:
         return 1u << B_ARP | 1u << B_HOME | (st.nap ? 1u << B_PLAY | 1u << B_SAVE : 0u) |
-               (st.ap_done && st.ap_sel < (int32_t)st.nap && st.ap_saved[st.ap_sel] ? 1u << B_FX : 0u) |
-               (st.wifi == W_UP && st.cat == K_READY ? 1u << B_SEL : 0u);
+               (st.ap_done && st.ap_sel < (int32_t)st.nap && st.ap_saved[st.ap_sel] ? 1u << B_REC : 0u) |
+               (st.wifi == W_UP ? 1u << B_SEL | 1u << B_FX : 0u);
     case SP_LIST:
         return oct | 1u << B_SEL | 1u << B_PLAY | 1u << B_ENV | 1u << B_ARP | 1u << B_GLO |
                1u << B_EDIT | 1u << B_FX | 1u << B_HOME | (st.nmark ? 1u << B_REC : 0u);
@@ -912,7 +923,7 @@ static void store_footer(void)
 {
     static const char *const HELP[5][3] = {
         {"HOME library  FX WiFi", "", ""},
-        {"PLAY join  SAVE new password  ARP scan", "FX forget the network (SAVED)", "SEL catalog  HOME library"},
+        {"PLAY join  SAVE new password  ARP scan", "REC forget the network (SAVED)", "SEL / FX / HOME back"},
         {"Keys type  G5 abc/ABC/123  REC delete", "Encoders letter  OCT move  SEL hide", "SAVE done  HOME cancel"},
         {"SEL card  PLAY install  ENV mark", "ARP order  GLO category  EDIT filter", "FX WiFi  REC unmark  HOME library"},
         {"PLAY install  ENV mark  ARP next file", "Encoders next  OCT scroll", "SEL / HOME the list"}};

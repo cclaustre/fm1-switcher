@@ -62,6 +62,8 @@ A firmware with no USB-MIDI at all, or one that ignores the chip's request to st
 - **Free space** in the chip, for example `5.7 MB free`. A firmware takes about 400 KB.
 - **Battery**: 3 bars when full, then 2, then 1 (yellow); an empty red outline means charge it now. It is the FM-1's own reading with the stock firmware's levels, so it shows even when the firmware you play does not.
 
+**When the chip is full.** The library has 32 slots, but the space may run out first: with firmwares of about 400 KB, about 28 fit. **SAVE** then says `Library full` and writes nothing: every slot stays as it was. **SAVE** over a used slot needs room for the whole new copy too, because the old copy goes only once the new one is written (so a power cut leaves one or the other). To make room, clear a slot with **REC**.
+
 **Two views, SEL switches between them**
 - **List**: every slot on one row, with a colour chip.
 - **Page**: one slot as a card:
@@ -124,6 +126,8 @@ A firmware installed from a computer is stored nowhere until you SAVE it.
 Each slot keeps its firmware's settings, sounds and sequences. When you open the library from a firmware you loaded from a slot, the chip writes its current settings back into that slot by itself. The status line then says `Slot n updated`.
 
 Not for a firmware installed from a computer: it never overwrites a slot.
+
+When the chip has no room for it, the status line says `Slot n not updated: Library full`. The slot keeps its older settings, and the FM-1 keeps the new ones as the current firmware. Make room (see "When the chip is full"), then open the library again from that firmware: the chip tries again.
 
 ### Leave the library without changing anything
 
@@ -205,9 +209,11 @@ Press **LFO** in the library. The chip switches to its store program: the screen
 
 Joined, the chip keeps the network and its password: up to 8 networks (home, office...), the one joined longest ago goes first when a ninth comes. **The passwords are kept in plain text in the chip's flash.** When the store opens, the chip joins by itself the strongest saved network in range. None in range: the WiFi page opens (`No saved network here`).
 
-On the WiFi page, saved networks show **SAVED** and the one joined **ON**. **PLAY** joins the network selected (no password to type if it is saved), **SAVE** types a new password for it, **ARP** scans again, **FX** twice forgets the network selected. A hidden network (no name) cannot be joined.
+On the WiFi page, saved networks show **SAVED** and the one joined **ON**. **PLAY** joins the network selected (no password to type if it is saved), **SAVE** types a new password for it, **ARP** scans again, **REC** twice forgets the network selected. **SEL**, **FX** or **HOME** go back to the catalogue. Not connected, there is no catalogue to go back to: **HOME** (twice) leaves the store. A hidden network (no name) cannot be joined.
 
-**The catalogue** then loads. In the list:
+**The catalogue** then loads. The header shows `n free`: about how many more firmwares fit, each counted at the size of your largest slot (900 KB while the library is empty). It is only an estimate: a smaller firmware may still go in at 0. Each install knows its exact size once it is downloaded, before it writes anything. If it does not fit, it says `Library full` and writes nothing. With no empty slot, it says so at once, without downloading. An **UPDATE** goes into its own slot, so it needs no empty slot, only room for its new copy. To make room, leave the store and clear a slot with **REC**.
+
+In the list:
 
 | Control | In the store's list |
 |---|---|

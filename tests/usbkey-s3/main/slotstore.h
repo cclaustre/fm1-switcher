@@ -84,6 +84,14 @@ int ss_mount(ss_store_t *s);
 bool ss_used(const ss_store_t *s, unsigned slot);
 const ss_meta_t *ss_meta(const ss_store_t *s, unsigned slot);
 uint32_t ss_free_blocks(const ss_store_t *s);
+// The firmwares that still fit, for a count shown before any image is known (the
+// store's "n free"): each counted at the size of the largest slot stored now, header
+// block included, or SS_EST_BLOCKS (900 KiB and a header block) when none is. An
+// estimate only, prudent: a firmware usually takes about 400 KiB here. Only ss_save
+// decides, from the exact size (it needs the whole new copy free before it lets the
+// old one go, a slot replaced included).
+#define SS_EST_BLOCKS (900u * 1024u / SS_BLOCK + 1u)
+uint32_t ss_room(const ss_store_t *s);
 // Keeps blocks [first, first + count) out of the allocations (on) or gives them back.
 void ss_reserve(ss_store_t *s, uint32_t first, uint32_t count, bool on);
 // Stores raw (SS_RAW_SIZE bytes) in slot; meta: code_crc, kb, seq, ver, name, maker, rating.

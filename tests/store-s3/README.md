@@ -39,7 +39,7 @@ chip's log and the STATUS texts never name a network.
 | Main firmware + WiFi, `-Og` (first attempt, dropped) | 1,069,296 | 681,551 |
 | Main firmware + WiFi, `-Os`, IPv6 off | 955,104 | 631,136 |
 | Store program, its parts linked in but no pages yet (2026-12-10) | 725,328 | 498,695 |
-| **Store program with its pages** (2026-12-11, `sdkconfig.defaults`) | **733,648** | **505,690** |
+| **Store program with its pages** (2026-12-12, `sdkconfig.defaults`) | **733,728** | **505,803** |
 | Store program without WPA3 (SAE), 2026-12-10 | 704,096 | 483,310 |
 
 The store program includes the slot store (`../usbkey-s3/main/slotstore.c`, the same file as the
@@ -140,7 +140,13 @@ sends nothing before a network is heard. An Espressif engineer advises against t
 without an antenna (esp32.com, WROOM-32U thread); the chip cannot sense the U.FL antenna, so the
 store only says so when it hears no network, or only ones below −80 dBm (`NET_WEAK_DBM`). A chip
 without WiFi (`esp_chip_info`: no `CHIP_FEATURE_WIFI_BGN`; every ESP32-S3 has it) gets "WiFi: this
-chip has none". Not run on the board.
+chip has none". Installed on the board (2026-12-12): the store works as before, antenna on. The messages for no antenna not provoked.
+
+Since (2026-12-12): S_INFO's free slots is an estimate, the empty slots but no more than the room counts
+(`ss_room`: each at the largest slot's size, header block included; 900 KiB and a header block when the
+library is empty). It refuses nothing: an install, an update included, is decided by ss_save from the
+image compressed, after the download and before any write (`Library full`, nothing written). Only no empty
+slot refuses at once. The launcher no longer stops PLAY at 0 free. Installed on the board (2026-12-12): works in use. A full library and a failed save-back not provoked there.
 
 ## Trying the network part on the devkit (no FM-1)
 

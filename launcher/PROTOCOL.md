@@ -54,7 +54,7 @@ Field encoding:
 ## Flow
 
 1. The chip keeps the firmware that ran before the launcher: the "current" one. Since 2026-12-06 it records a slot that holds exactly that image instead of copying it, when there is one; else it copies it into its own flash.
-2. The launcher sends HELLO. The chip answers INFO, then the launcher asks LIST. After the list, the chip keeps the current firmware (save-back, then the copy of step 1): STATUS 1 "Keeping current..." when that writes anything, then STATUS 0 "Ready" or "Slot n updated". A new firmware means up to 1 MiB copied: seconds.
+2. The launcher sends HELLO. The chip answers INFO, then the launcher asks LIST. After the list, the chip keeps the current firmware (save-back, then the copy of step 1): STATUS 1 "Keeping current..." when that writes anything, then STATUS 0 "Ready" or "Slot n updated" (STATUS 2 "Slot n not updated: …" when that write failed). A new firmware means up to 1 MiB copied: seconds.
    - While a STATUS 1 holds (this step or any other work), the launcher sends nothing. Since 2026-12-10 a PLAY, SAVE, REC or HOME pressed then is kept ("SAVE once the chip is free") and done when STATUS 0 comes. A STATUS 2 drops it, and so does moving the selection. Before that, such a press was dropped and only "Please wait..." showed.
 3. **LOAD n**: the chip answers STATUS 1 "Loading…", writes slot n into the FM-1, then restarts it.
 4. **SAVE n**: the chip answers STATUS 1 "Saving…", compresses "current" into slot n, then sends the SLOT list and STATUS 0 "Stored in n (X KB)". The launcher asks a second press before it writes over a slot not known to be empty.
@@ -66,7 +66,7 @@ Field encoding:
 
 ## Save-back
 
-The chip remembers the slot it last loaded. When the library opens again from a firmware with the same code, and the FM-1's flash differs from that slot (sounds, sequences, settings), the chip writes it back into that slot, then says STATUS 0 "Slot n updated" after the next HELLO. A computer seen on the FM-1's USB makes the chip forget that slot: a firmware installed from a computer is never saved over a slot.
+The chip remembers the slot it last loaded. When the library opens again from a firmware with the same code, and the FM-1's flash differs from that slot (sounds, sequences, settings), the chip writes it back into that slot, then says STATUS 0 "Slot n updated" after the next HELLO. When that write fails (no room, most often), the slot stays as it was, the FM-1's flash is kept as current, and the chip says STATUS 2 "Slot n not updated: <why>" instead (2026-12-12; before, only its log said it). A computer seen on the FM-1's USB makes the chip forget that slot: a firmware installed from a computer is never saved over a slot.
 
 ## A new launcher
 
@@ -107,7 +107,7 @@ A computer on the XIAO's USB-C sends the store program back to the main firmware
 | cmd | Name | Data | Purpose |
 |---|---|---|---|
 | `43` | STATUS | `<code> <text…>` | As above; progress at most every 150 ms |
-| `60` | S_INFO | `<wifi> <catalogue> <entries ×2> <free slots> <installs waiting> <categories> <networks saved> <network name…>` | The store's state. The name: the network being joined or joined; else the one joined last. wifi: 0 off, 1 joining, 2 on, 3 failed. catalogue: 0 none, 1 loading, 2 ready, 3 failed. Sent again whenever it changes |
+| `60` | S_INFO | `<wifi> <catalogue> <entries ×2> <free slots> <installs waiting> <categories> <networks saved> <network name…>` | The store's state. The name: the network being joined or joined; else the one joined last. wifi: 0 off, 1 joining, 2 on, 3 failed. catalogue: 0 none, 1 loading, 2 ready, 3 failed. free slots: an estimate of the new installs that fit, the empty slots but no more than the room left allows, each counted at the largest slot's size (900 KiB when none: `ss_room`; before 2026-12-12, the empty slots only). Not a limit: S_INSTALL decides from the exact size. Sent again whenever it changes |
 | `61` | S_AP | `<n> <-dBm> <flags> <name…>`, then `7F <count>` | The networks of a scan, the strongest first (20 at most). flags: bit 0 open, bit 1 saved. Also sent after the store's own scan at its start, and after S_FORGET |
 | `62` | S_COUNT | `<entries ×2> <sort> <category>` | The view's size |
 | `63` | S_ROW | `<place ×2> <entry ×2> <stars ×3> <flags> <name…> 00 <maker…>` | One row. flags: bit 0 a slot holds that firmware (below), bit 1 no file the chip can install (the catalogue's `extra`), bit 2 pre-release, bit 3 several files, bit 4 waiting to be installed, bit 5 (with bit 0) another build than the catalogue's: an install updates that slot |

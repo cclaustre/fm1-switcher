@@ -115,6 +115,7 @@ static bool s_lan_ok;   // s_lan holds a launcher (none yet: the first one seen 
 static ss_store_t s_ss;  // the slots (slotstore.c)
 static bool s_legacy[LEGACY_SLOTS];   // slot i still in the older layout (raw, at i MiB)
 static int s_saved_back = -1;         // the slot the library just updated with the current one (shown once)
+static int s_back_failed = -1, s_back_err;   // the slot save_back could not update, and why (shown once)
 
 // What the devkit saw of the firmware that ran before the ROM (empty: unknown).
 static char s_seen_name[SLOT_NAME_MAX + 1], s_seen_maker[SLOT_NAME_MAX + 1];
@@ -1636,10 +1637,22 @@ static void save_back(uint32_t sum) {
   slot_t d = s_slot[last];
   d.kb = s_cur.kb;
   log_t("Slot %u (%s): its settings saved back...", last + 1, d.name);
-  if (slot_write(last, s_a, &d) == SS_OK) {
+  int e = slot_write(last, s_a, &d);
+  if (e == SS_OK) {
     s_saved_back = last;
     log_t("Slot %u updated: %u KB", last + 1, (unsigned)s_slot[last].stored_kb);
+  } else {                          // (the slot keeps its older settings; the FM-1's are kept as "current")
+    s_back_failed = last;
+    s_back_err = e;
   }
+}
+
+// "Slot n not updated: why" into m (40 bytes at least), when save_back failed: then forgotten.
+static bool back_fail_text(char *m, size_t n) {
+  if (s_back_failed < 0) return false;
+  snprintf(m, n, "Slot %d not updated: %s", s_back_failed + 1, ss_text(s_back_err));
+  s_back_failed = -1;
+  return true;
 }
 
 // The firmware the library opened from: its settings back into its slot
@@ -1659,7 +1672,7 @@ static void finish_current(bool tell) {
   int keep = slot_with(sum, s_cur.crc, last < NSLOTS ? last : -1, -1);
   if (tell && (keep < 0 || back_slot(sum) >= 0)) send_status(1, "Keeping current...");
   int64_t t = now_us();
-  s_saved_back = -1;                // (one a launcher that went at once never heard of: old news)
+  s_saved_back = s_back_failed = -1;   // (one a launcher that went at once never heard of: old news)
   save_back(sum);
   int sb = s_saved_back;
   if (sb >= 0) {
@@ -1668,9 +1681,14 @@ static void finish_current(bool tell) {
   }
   if (keep >= 0) current_in_slot(keep, sum);
   else persist_current();
-  if (!tell) return;                // (s_saved_back: said at the next HELLO)
+  if (!tell) return;                // (s_saved_back, s_back_failed: said at the next HELLO)
   s_saved_back = -1;
-  char m[32];
+  char m[48];
+  if (back_fail_text(m, sizeof m)) {   // (the slot unchanged: its details as the launcher has them)
+    send_space();
+    send_status(2, m);
+    return;
+  }
   if (sb >= 0) {
     send_slot((unsigned)sb);
     send_slotx((unsigned)sb);
@@ -1913,6 +1931,10 @@ static void serve_open_launcher(void) {
           snprintf(t, sizeof t, "Slot %d updated", s_saved_back + 1);
           send_status(0, t);
           s_saved_back = -1;
+        }
+        {
+          char t[48];
+          if (back_fail_text(t, sizeof t)) send_status(2, t);
         }
       } else if (cmd == CMD_LIST) {
         send_slots();
